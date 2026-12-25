@@ -14,6 +14,12 @@ Testing the RStudio IDE within the Project interface was out-of-scope for this t
 
 As a demonstration, the first scenario in `3-project-creation.feature` has been automated.
 
+> **Warning: the automated test creates and permanently deletes spaces in the account you give it. Use a dedicated test account, not one that holds work you care about.**
+>
+> The test only deletes a space named `behave-auto-` followed by eight characters from `0-9a-f`, which is the pattern it uses for the spaces it creates. Do not give your own spaces such a name. Any other space is left alone, so if another space uses up the account's space limit, the test fails and asks you to deal with it yourself.
+>
+> The check reads the space's name using a selector that has not been verified against the live site. If it cannot read the name, it deletes nothing, and you may have to delete an old test space by hand.
+
 ### Prerequisites
 
 - Python 3 installed on macOS, Ubuntu Linux, or Windows
@@ -84,4 +90,12 @@ To execute the automated `Scenario`, we just need to tell `behave` to run all te
 
 ``` bash
 behave -t @automated
+```
+
+### Testing the Test Code
+
+The tests in `tests/` check the page objects against a small local stand-in for posit.cloud. They need no account or `env.json`, and do not contact posit.cloud. Passing them does not show that the selectors match the live site.
+
+``` bash
+python -m unittest discover -s tests -t .
 ```
