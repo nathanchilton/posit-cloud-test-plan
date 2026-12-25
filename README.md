@@ -10,6 +10,12 @@ The manual test plan is a series of `Scenarios` in a collection of `Feature` fil
 
 Testing the RStudio IDE within the Project interface was out-of-scope for this test plan.  Also, this test plan prioritizes speed, with a goal of completion within 15 minutes.  As such, a more comprehensive test plan should be considered, with attention focused on specific areas of risk, prior to any release.
 
+`5-project-management.feature` is tagged `@wip` (work in progress): most of its steps have no step definitions, so `behave` skips it by default (see `behave.ini`). To list the missing steps without opening a browser:
+
+``` bash
+behave --dry-run -t @wip features/5-project-management.feature
+```
+
 ## Executing the Automated Test
 
 As a demonstration, the first scenario in `3-project-creation.feature` has been automated.
