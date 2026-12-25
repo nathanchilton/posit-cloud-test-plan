@@ -1,5 +1,4 @@
 import re
-import time
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page, expect
 
@@ -54,16 +53,18 @@ class YourWorkspace:
         return m.group(1)
 
     def open_accounts_spaces_page(self):
-        self.page.goto(f"{self.BASE_URL}/accounts/{self.get_account_id()}/spaces")
+        # "networkidle": also wait for the requests that fill in the space count
+        self.page.goto(
+            f"{self.BASE_URL}/accounts/{self.get_account_id()}/spaces",
+            wait_until="networkidle",
+        )
 
     def get_spaces_count(self):
         spaces_count_element = self.page.locator("div.sectionTitleDetails")
         expect(spaces_count_element).to_be_visible()
 
-        # Apparently, this counter briefly shows 0, even when spaces do exist.
-        # So, we will give it a little bit of time to check first.
-        # If there is an API we could use for this, instead of using the frontend, let's use that instead.
-        time.sleep(2)
+        # This counter shows 0 until its data arrives, so only read it after
+        # open_accounts_spaces_page(), which waits for the page's requests to finish.
 
         spaces_count = int(
             re.search("(\d+)", spaces_count_element.text_content()).group(1)

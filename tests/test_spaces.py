@@ -82,3 +82,8 @@ class SpacesTest(BrowserTestCase):
                 self.workspace.create_space("behave-auto-0123abcd")
         self.assertEqual(self.fake.spaces, ["My thesis"])
         self.assertEqual(self.fake.deleted, [])
+
+    def test_waits_for_the_space_count_on_a_slow_connection(self):
+        self.fake.reset(spaces=["behave-auto-0123abcd"], delay=3)
+        self.delete()
+        self.assertEqual(self.fake.deleted, ["behave-auto-0123abcd"])
