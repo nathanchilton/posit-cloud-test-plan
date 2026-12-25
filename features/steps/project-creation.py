@@ -1,5 +1,6 @@
 from behave import step
 from playwright.sync_api import expect
+from framework.artifacts import start_trace
 from pages.login_form import login_form
 from pages.your_workspace import TEST_SPACE_PREFIX, your_workspace
 
@@ -13,6 +14,7 @@ def step_impl(context, page_name):
 
     login_form.set_context(context)
     login_form.login(context.USERNAME, context.PASSWORD)
+    start_trace(context)
     print("breakpoint")
 
 

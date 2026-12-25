@@ -98,6 +98,16 @@ To execute the automated `Scenario`, we just need to tell `behave` to run all te
 behave -t @automated
 ```
 
+### Diagnosing Failures
+
+When a scenario fails, a screenshot is saved in `test-results/`. If login had succeeded, a Playwright trace is saved too, which you can open with:
+
+``` bash
+playwright show-trace test-results/<name>.zip
+```
+
+**Treat these files as sensitive.** Tracing starts after login so that the password is not recorded, but a trace can still contain session cookies or tokens, and both files can show your email address and other account data. The folder is ignored by git; do not attach its contents to public issues or publish them as public CI artifacts.
+
 ### Testing the Test Code
 
 The tests in `tests/` check the page objects against a small local stand-in for posit.cloud. They need no account or `env.json`, and do not contact posit.cloud. Passing them does not show that the selectors match the live site.

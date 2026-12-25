@@ -28,6 +28,7 @@ class MissingCredentialsTest(unittest.TestCase):
             features = Path(folder, "features")
             Path(features, "steps").mkdir(parents=True)
             shutil.copy(ENVIRONMENT, features)
+            shutil.copytree(ENVIRONMENT.parent.parent / "framework", Path(folder, "framework"))
             Path(features, "stub.feature").write_text(FEATURE)
             Path(features, "steps", "stub.py").write_text(STEPS)
             if env_json is not None:

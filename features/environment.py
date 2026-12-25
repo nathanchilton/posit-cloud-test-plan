@@ -3,6 +3,8 @@ from playwright.sync_api import sync_playwright
 import os.path
 import json
 
+from framework.artifacts import finish_scenario
+
 
 def get_login_credentials(context):
     if os.path.isfile("env.json"):
@@ -45,8 +47,12 @@ def before_all(context):
     context.playwright = playwright
 
     browser_ = playwright.chromium.launch(headless=False)
-    context_ = browser_.new_context()
-    context.page = context_.new_page()
+    context.browser_context = browser_.new_context()
+    context.page = context.browser_context.new_page()
+
+
+def after_scenario(context, scenario):
+    finish_scenario(context, scenario)
 
 
 def after_all(context):
