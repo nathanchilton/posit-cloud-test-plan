@@ -12,9 +12,11 @@ def get_login_credentials(context):
         context.USERNAME = ENV_JSON.get("USERNAME")
         context.PASSWORD = ENV_JSON.get("PASSWORD")
 
-    if not ("USERNAME" in context and "PASSWORD" in context):
-        print(
-            """
+    if not (getattr(context, "USERNAME", None) and getattr(context, "PASSWORD", None)):
+        # An exception, not exit(): behave then reports the reason and fails the run
+        raise RuntimeError(
+            """Missing credentials.
+
         Please create an env.json file in the root of this project,
             with valid credentials for a "Cloud Free" posit.cloud account.
 
@@ -25,7 +27,6 @@ def get_login_credentials(context):
             }
             """
         )
-        exit(0)
 
 
 def set_up_faker():
@@ -49,4 +50,6 @@ def before_all(context):
 
 
 def after_all(context):
-    context.playwright.stop()
+    # Playwright was never started if before_all failed
+    if "playwright" in context:
+        context.playwright.stop()
