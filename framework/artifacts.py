@@ -7,11 +7,30 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+from playwright.sync_api import Error as PlaywrightError
+
 ARTIFACTS_DIR = Path("test-results")
+
+# A trace records the value of every field on the page, passwords included
+CLEAR_PASSWORDS = """() => {
+    for (const field of document.querySelectorAll(
+        "input[type=password], input[name=password]"
+    )) {
+        field.value = "";
+        field.removeAttribute("value");
+    }
+}"""
 
 
 def start_trace(context):
-    """Call after logging in, so that the password is never recorded."""
+    """Call after logging in, so that the password is not recorded."""
+    # The login form may still be in the page, so empty it first
+    try:
+        for frame in context.page.frames:
+            frame.evaluate(CLEAR_PASSWORDS)
+    except PlaywrightError as error:
+        print(f"Not tracing, as the password fields could not be cleared: {error}")
+        return
     context.browser_context.tracing.start(screenshots=True, snapshots=True)
     context.tracing = True
 

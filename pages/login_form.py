@@ -1,4 +1,5 @@
 import re
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page, expect
 
 
@@ -37,7 +38,11 @@ class LoginForm:
         self.page.locator(self.LOGIN_BUTTON).click()
 
     def set_password(self, phrase):
-        self.page.locator(self.INPUT_PASSWORD).fill(phrase)
+        try:
+            self.page.locator(self.INPUT_PASSWORD).fill(phrase)
+        except PlaywrightError:
+            # Playwright's error message quotes the value, so it must not be shown
+            raise AssertionError("Could not fill in the password field.") from None
 
     def select_Posit_Cloud(self):
         self.page.locator(self.POSIT_CLOUD_LINK).click()

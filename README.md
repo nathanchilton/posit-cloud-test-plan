@@ -106,7 +106,7 @@ When a scenario fails, a screenshot is saved in `test-results/`. If login had su
 playwright show-trace test-results/<name>.zip
 ```
 
-**Treat these files as sensitive.** Tracing starts after login so that the password is not recorded, but a trace can still contain session cookies or tokens, and both files can show your email address and other account data. The folder is ignored by git; do not attach its contents to public issues or publish them as public CI artifacts.
+**Treat these files as sensitive.** Tracing starts after login, and any password field still on the page is emptied first, so that the password is not recorded. However, a trace can still contain session cookies or tokens, and both files can show your email address and other account data. The folder is ignored by git; do not attach its contents to public issues or publish them as public CI artifacts.
 
 ### Testing the Test Code
 
