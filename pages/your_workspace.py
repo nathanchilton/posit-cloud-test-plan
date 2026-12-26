@@ -107,6 +107,14 @@ class YourWorkspace:
             raise AssertionError("The open space changed; it was not deleted.")
         self.page.locator("button#deleteSpaceSubmit").click()
 
+        # The confirmation closes once the space has been deleted
+        try:
+            expect(self.page.locator("input#deleteSpaceTest")).to_be_hidden(
+                timeout=30_000
+            )
+        except AssertionError as error:
+            raise AssertionError("The old test space may not have been deleted.") from error
+
     def create_space(self, name):
         try:
             self.click_new_space_button()

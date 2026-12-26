@@ -11,6 +11,9 @@ def quick_expect(locator):
     assertions = expect(locator)
 
     class Quick:
+        def to_be_visible(self):
+            assertions.to_be_visible()
+
         def to_be_hidden(self, timeout=None):
             assertions.to_be_hidden(timeout=1_000)
 
@@ -34,6 +37,26 @@ class SpacesTest(BrowserTestCase):
     def test_keeps_a_space_the_tests_did_not_create(self):
         self.fake.reset(spaces=["My thesis"])
         self.delete()
+        self.assertEqual(self.fake.deleted, [])
+
+    def test_keeps_spaces_that_only_contain_a_test_space_name(self):
+        for name in ("behave-auto-0123abcd notes", "my behave-auto-0123abcd"):
+            with self.subTest(name):
+                self.fake.reset(spaces=[name])
+                self.delete()
+                self.assertEqual(self.fake.deleted, [])
+
+    def test_keeps_the_space_when_two_names_match_the_selector(self):
+        self.fake.reset(spaces=["behave-auto-0123abcd"])
+        self.page.goto(self.fake.url)
+        self.workspace.open_accounts_spaces_page()
+        self.page.evaluate(
+            """() => document.querySelector(".spaceName")
+            .after(Object.assign(document.createElement("h2"),
+                                 {className: "spaceName", textContent: "My thesis"}))"""
+        )
+        self.workspace.delete_test_space()
+        self.page.wait_for_timeout(500)
         self.assertEqual(self.fake.deleted, [])
 
     def test_deletes_a_space_the_tests_created(self):
@@ -66,6 +89,12 @@ class SpacesTest(BrowserTestCase):
         with self.assertRaisesRegex(AssertionError, "not deleted"):
             self.workspace.delete_test_space()
         self.assertEqual(self.fake.deleted, [])
+
+    def test_a_refused_deletion_fails_the_step(self):
+        self.fake.reset(spaces=["behave-auto-0123abcd"], refuse_delete=True)
+        with patch("pages.your_workspace.expect", quick_expect):
+            with self.assertRaisesRegex(AssertionError, "not have been deleted"):
+                self.delete()
 
     def test_creates_a_space(self):
         name = "behave-auto-0123abcd"

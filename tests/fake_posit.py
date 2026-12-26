@@ -41,8 +41,8 @@ fetch("/api/spaces").then((r) => r.json()).then((spaces) => {
 });
 
 byId("deleteSpaceSubmit").onclick = async () => {
-  await post("/api/delete", byId("deleteSpaceTest").value);
-  byId("confirm").close();
+  const response = await post("/api/delete", byId("deleteSpaceTest").value);
+  if (response.ok) byId("confirm").close();
 };
 document.querySelector("button.newSpace").onclick = () => byId("create").showModal();
 byId("create").querySelector("button").onclick = async () => {
@@ -79,6 +79,8 @@ class FakePosit:
                 length = int(self.headers["Content-Length"])
                 body = json.loads(self.rfile.read(length))
                 if self.path == "/api/delete":
+                    if fake.refuse_delete:
+                        return self.reply(500, "text/plain", "refused")
                     fake.deleted.append(fake.spaces.pop(0))
                 elif len(fake.spaces) >= fake.limit:
                     return self.reply(403, "text/plain", "space limit")
@@ -90,11 +92,12 @@ class FakePosit:
         self.url = f"http://127.0.0.1:{self.server.server_port}"
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
-    def reset(self, spaces=(), delay=0, limit=1):
+    def reset(self, spaces=(), delay=0, limit=1, refuse_delete=False):
         self.spaces = list(spaces)
         self.deleted = []
         self.delay = delay
         self.limit = limit
+        self.refuse_delete = refuse_delete
 
     def close(self):
         self.server.shutdown()
