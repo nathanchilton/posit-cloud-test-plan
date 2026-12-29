@@ -1,7 +1,8 @@
 from behave import step
 from playwright.sync_api import expect
+from framework.artifacts import start_trace
 from pages.login_form import login_form
-from pages.your_workspace import your_workspace
+from pages.your_workspace import TEST_SPACE_PREFIX, your_workspace
 
 
 @step('a Cloud Free user is on the "{page_name}" page')
@@ -13,28 +14,24 @@ def step_impl(context, page_name):
 
     login_form.set_context(context)
     login_form.login(context.USERNAME, context.PASSWORD)
+    start_trace(context)
     print("breakpoint")
 
 
-@step("any previously-created space has been deleted")
+@step("any space created by an earlier test run has been deleted")
 def step_impl(context):
     your_workspace.set_context(context)
     your_workspace.open_accounts_spaces_page()
-    your_workspace.delete_existing_space()
+    your_workspace.delete_test_space()
 
 
 @step("the user creates a new space")
 def step_impl(context):
-    # click the New Space button
-    your_workspace.click_new_space_button()
-    # Use faker to generate a new space name
-    context.new_space_name = context.fake.first_name()
-
-    # type name into "input#name"
-    context.page.locator("input#name").fill(context.new_space_name)
-
-    # click "Create" button
-    context.page.locator("dialog button[type='submit']").click()
+    # Use faker to generate a new space name, marked as created by these tests
+    context.new_space_name = TEST_SPACE_PREFIX + context.fake.hexify(
+        "^^^^^^^^", upper=False
+    )
+    your_workspace.create_space(context.new_space_name)
 
 
 @step("the user creates a New RStudio Project")

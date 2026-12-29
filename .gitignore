@@ -5,5 +5,8 @@ __pycache__
 
 # Misc Files to exclude
 env.json
+
+# Screenshots and traces of failed scenarios (may contain account data)
+test-results/
 .DS_Store
 

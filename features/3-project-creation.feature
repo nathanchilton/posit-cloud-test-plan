@@ -5,7 +5,7 @@ Feature: Project Creation
 
     @automated
     Scenario: Creating a new space and a new RStudio project
-        Given any previously-created space has been deleted
+        Given any space created by an earlier test run has been deleted
         When the user creates a new space
         And the user creates a New RStudio Project
         Then a "Deploying Project" message should appear temporarily
